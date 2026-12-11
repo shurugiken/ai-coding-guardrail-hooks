@@ -1,0 +1,2 @@
+Blocked: credential pattern detected. Use an environment variable reference.
+Exit code: 2
