@@ -1,5 +1,7 @@
 # AI coding guardrail hooks
 
+## What it does
+
 Three Claude Code hooks check proposed file content and shell commands before tools run, and warn when a memory index reaches a configured size. Blocking messages name the problem without echoing the submitted content.
 
 These checks make common mistakes visible at the point of action. They are small local safeguards that can be read and tested without a network service.
@@ -34,6 +36,16 @@ Exit code: 2
 
 `memory_doctor.py` checks file size without reading the memory contents. At the warning threshold it emits SessionStart JSON; below it the hook is quiet. Missing files are ignored. It never trims the index.
 
-## Limits
+Both blocking hooks reject invalid JSON input.
 
-Shell syntax is too broad for this small rule set to be a security boundary. Indirection, encoded commands and other interpreters can bypass it, while quoted examples may be blocked. The secret detector only checks supplied replacement text and a few known formats. Unrecognized credentials and split writes need separate review. Invalid events for a blocking hook fail closed. A user who controls the hook settings can disable these checks. Windows and Ubuntu CI run the Python tests; no live Claude session was modified for this project.
+## Current limitations
+
+- The shell hook only reads the command text. Indirection, encoding or another interpreter gets past it, and a harmless quoted example can be blocked. Real limits belong in shell permissions and branch protection.
+- The secret hook knows a few credential formats and sees one write at a time. Other formats, and values split across writes, get through.
+- Anyone who can edit the hook settings can turn the hooks off.
+- The memory hook says nothing when it cannot read the file, so a wrong path looks the same as a healthy index.
+- CI feeds the hooks sample events on Windows and Ubuntu. It does not run them inside a live Claude Code session.
+
+## What's next
+
+- Add a `--check-path` option to `memory_doctor.py` that reports a missing or unreadable index.
